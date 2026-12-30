@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#f7f7f2">
+<title>Transaction explorer · Omar Fathy / Lab</title>
+<style>
+:root{--paper:#f7f7f2;--ink:#172827;--teal:#00685c;--muted:#526865;--line:#dce3de;--amber:#f3b347;--mono:ui-monospace,"Cascadia Mono",Consolas,monospace}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif}
+main,header{width:min(960px,calc(100% - 64px));margin:auto}
+header,header a,.row,.local,.title,.track-label{display:flex;align-items:center;justify-content:space-between;gap:12px}
+header{height:74px;border-bottom:1px solid var(--line)}
+header a{color:inherit;font-weight:650;text-decoration:none;letter-spacing:-.035em;gap:9px}
+.local{font-size:13px;color:var(--muted);gap:7px}.local:before{content:'';width:7px;height:7px;border-radius:50%;background:var(--teal)}
+.intro{padding:40px 0 26px}h1,h2,p{margin:0}h1{font-size:clamp(36px,5.7vw,60px);line-height:1.1;letter-spacing:-.055em;margin:10px 0 12px}h1 span{color:var(--teal)}
+.kicker,.eyebrow{font:600 12px var(--mono);text-transform:uppercase;letter-spacing:.095em;color:var(--teal)}
+p{color:var(--muted)}.intro p{font-size:17px;max-width:680px}
+.sheet{display:grid;grid-template-columns:46% 54%;border:1px solid var(--line);border-radius:22px;overflow:hidden;background:white;box-shadow:0 10px 26px #17282705}
+section.panel{padding:30px;min-width:0}.panel+section{border-left:1px solid var(--line);background:#fbfcfa}h2{font-size:20px;line-height:1.25;letter-spacing:-.035em}
+label{display:block;font-size:14px;font-weight:600;margin:17px 0 6px}
+input,select,button{font:inherit;color:inherit;border:1px solid #cbd7d1;background:#fff;border-radius:10px;padding:11px 12px;min-width:0;width:100%}input{font-variant-numeric:tabular-nums}
+button{cursor:pointer;width:auto;background:transparent;border-color:var(--line);font-size:13px;font-weight:600;padding:7px 12px;min-height:36px}button:hover{background:#eaf3ed;border-color:#9cbdb5}
+:focus-visible{outline:3px solid #287b70;outline-offset:3px}.examples{display:flex;gap:6px;flex-wrap:wrap;margin-top:20px}.examples button{flex:1;padding:7px 5px;white-space:nowrap}
+.eyebrow{color:var(--muted)}.score{font:600 clamp(48px,5vw,60px)/1.15 var(--mono);letter-spacing:-.065em;color:var(--teal)}
+#decision{font-size:14px;max-width:130px;font-weight:650;text-align:right}.row{margin:12px 0}.track{height:10px;position:relative;background:#e2ece7;border-radius:8px}.track:after{content:'';position:absolute;left:50%;top:-4px;height:18px;width:2px;background:#152e2b}#fill{height:100%;border-radius:8px;background:var(--teal);width:0}.high #fill{background:var(--amber)}
+.track-label{font:12px var(--mono);color:var(--muted);margin-top:9px}.explain{margin-top:25px;padding-top:20px;border-top:1px solid var(--line)}
+.tree{margin-top:16px;font-size:14px}.tree .row{margin:0 0 4px}.tree b{font-weight:630}.tree span,.math{font:14px var(--mono);font-variant-numeric:tabular-nums}.tree p{font-size:14px}.math{padding:14px 0;border-top:1px solid var(--line);margin-top:18px}.hint{font-size:13px;color:var(--muted);line-height:1.5}.notes{display:grid;grid-template-columns:1fr 1fr;gap:44px;margin:24px 2px 40px;font-size:14px}.notes b{color:var(--ink)}[hidden]{display:none!important}
+@media(max-width:800px){section.panel{padding:20px}.examples button{font-size:12px}main,header{width:calc(100% - 36px)}}
+@media(max-width:690px){main,header{width:min(500px,calc(100% - 32px))}header{height:60px}header a{font-size:15px;gap:6px}.local{font-size:12px}.intro{padding:24px 0 20px}.intro p{font-size:15px}.sheet,.notes{grid-template-columns:1fr}.notes{gap:12px}.panel+section{border-left:none;border-top:1px solid var(--line)}.sheet{border-radius:16px}section.panel{padding:18px}input,select{padding:8px 10px}label{margin-top:12px}.examples{margin-top:15px}.score{font-size:40px}.math{font-size:13px}.kicker{font-size:11px}}
+</style>
+</head>
+<body>
+<header><a href="../" id="home"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12H4m7-7-7 7 7 7"/></svg>Omar Fathy / Lab</a><span class="local">On-device model</span></header>
+<main>
+<section class="intro"><div class="kicker">PaySim · Gradient boosting</div>
+<h1>Trace a transaction<span>.</span></h1>
+<p>Change a simulated payment and follow two decision trees as they calculate a fraud score. Try moving the amount just above the sender’s balance.</p></section>
+<div class="sheet">
+<section class="panel" aria-label="Transaction details">
+<div class="title"><h2>Transaction</h2><button id="reset" type="button">Reset</button></div>
+<label for="kind">Transaction type</label>
+<select id="kind"><option value="TRANSFER">Transfer</option><option value="CASH_OUT">Cash out</option><option value="CASH_IN">Cash in</option><option value="DEBIT">Debit</option><option value="PAYMENT">Payment</option></select>
+<label for="amount">Amount</label><input type="number" id="amount" min="0" step="any" value="640" inputmode="decimal" required>
+<label for="sender">Sender’s starting balance</label><input type="number" id="sender" min="0" step="any" value="563" inputmode="decimal" required>
+<label for="recipient">Recipient’s starting balance</label><input type="number" id="recipient" min="0" step="any" value="251" inputmode="decimal" required>
+<div class="examples" aria-label="Example transactions"><button type="button" data-eg="1">Exact balance</button><button type="button" data-eg="2">Bill payment</button><button type="button" data-eg="3">Cash in</button></div>
+</section>
+<section class="panel" aria-label="Score and explanation">
+<div class="eyebrow">Model score</div>
+<div aria-live="polite" aria-atomic="true"><div class="row"><output class="score" id="score">–</output><div id="decision"></div></div><p id="error" hidden></p></div>
+<div id="detail" hidden>
+<div class="track" aria-hidden="true"><div id="fill"></div></div><div class="track-label"><span>0</span><span>0.50 threshold</span><span>1</span></div>
+<div class="explain"><h2>How the score formed</h2><div id="paths"></div></div>
+<div class="math" id="margin"></div>
+<p class="hint">The model adds the two weighted leaf values, then applies a logistic function to twice the total. A score above 0.50 triggers a flag.</p>
+</div></section></div>
+<section class="notes"><p><b>Training sample.</b> <span id="sample"></span></p><p><b>Simulation only.</b> Class weighting makes this score unsuitable as a fraud probability. Use fictional values only. All calculations stay in this tab.</p></section>
+</main>
+<script>
+'use strict';
+const data = /* PAYLOAD */ null;
+const el = id => document.getElementById(id);
+const inputs = ['kind','amount','sender','recipient'].map(el);
+const scenarios = [['TRANSFER',640,563,251],['TRANSFER',640,640,251],['PAYMENT',85,400,100],['CASH_IN',350,1200,200]];
+const names = ['Amount','Sender balance','Recipient balance','Amount exceeds sender balance','Cash in','Cash out','Debit','Payment','Transfer'];
+const decimal = n => n.toLocaleString('en-US',{maximumFractionDigits:6});
+const signed = n => (n>=0?'+':'−') + Math.abs(n).toFixed(4);
+function path(node, xs){
+  const steps=[];
+  while(typeof node === 'object'){
+    const i=node.index, left=xs[i]<=node.threshold;
+    steps.push(names[i] + (i<3 ? (left?' ≤ ':' > ')+decimal(node.threshold) : (xs[i]?' (yes)':' (no)')));
+    node=left?node.left:node.right;
+  }
+  return {value:node, steps};
+}
+function render(){
+  const valid = data && inputs.every(input=>input.validity.valid);
+  el('error').hidden=!!valid;
+  el('detail').hidden=!valid;
+  if(!valid){
+    el('score').textContent='–';el('decision').textContent='';
+    el('error').textContent=data?'Enter a number of zero or more in each field.':'Build this template with build_demo.py and a quick-mode model.';
+    return;
+  }
+  const [kind, amount, sender, recipient] = inputs.map((e,i)=>i?e.valueAsNumber:e.value);
+  const xs=[amount,sender,recipient,Number(amount>sender),...data.model.features.slice(4).map(f=>Number(f==='is_'+kind))];
+  let margin=0;
+  el('paths').replaceChildren();
+  data.model.trees.forEach((tree,i)=>{
+    const result=path(tree,xs), contribution=result.value*data.model.weights[i];
+    margin+=contribution;
+    const item=document.createElement('div'), heading=document.createElement('div'), title=document.createElement('b'), value=document.createElement('span'), note=document.createElement('p');
+    item.className='tree';heading.className='row';title.textContent='Tree '+(i+1)+' · weight '+decimal(data.model.weights[i]);value.textContent=signed(contribution);
+    note.textContent=result.steps.concat('Leaf '+signed(result.value)).join(' → ');
+    heading.append(title,value);item.append(heading,note);el('paths').append(item);
+  });
+  const e=Math.exp(-2*Math.abs(margin)), score=margin>=0?1/(1+e):e/(1+e);
+  el('score').textContent=score.toFixed(4);el('score').dataset.value=score;
+  el('decision').textContent=margin>0?'Flagged for review':'Below review threshold';
+  el('detail').classList.toggle('high',margin>0);el('fill').style.width=(100*score)+'%';
+  el('margin').textContent='Combined margin '+signed(margin);
+}
+function scenario(index){inputs.forEach((input,i)=>input.value=scenarios[index][i]);render()}
+if(location.protocol==='file:'){el('home').removeAttribute('href');el('home').querySelector('svg').remove()}
+if(data){
+  const [[normal,fraud],,[n,f]]=data.counts;
+  el('sample').textContent='Training used '+decimal(normal+fraud)+' simulated transactions, including '+decimal(fraud)+' labeled frauds. The test window contained '+decimal(f)+' frauds in '+decimal(n+f)+' transactions.';
+}
+inputs.forEach(input=>input.addEventListener('input',render));
+el('reset').addEventListener('click',()=>scenario(0));
+document.querySelectorAll('[data-eg]').forEach(button=>button.addEventListener('click',()=>scenario(button.dataset.eg)));
+render();
+</script>
+</body>
+</html>

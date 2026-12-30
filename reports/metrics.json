@@ -1,0 +1,34 @@
+{
+  "windows": {
+    "train": {
+      "normal": 60194,
+      "fraud": 65
+    },
+    "validation": {
+      "normal": 2004,
+      "fraud": 8
+    },
+    "test": {
+      "normal": 915,
+      "fraud": 9
+    }
+  },
+  "time_boundaries": [
+    509.2,
+    618.1
+  ],
+  "candidates": [
+    {
+      "iterations": 2,
+      "depth": 2,
+      "validation_aupr": 0.07738095238095238
+    }
+  ],
+  "selected": {
+    "iterations": 2,
+    "depth": 2,
+    "validation_aupr": 0.07738095238095238
+  },
+  "test_aupr": 0.15049415992812218,
+  "portable_checks": 32
+}
