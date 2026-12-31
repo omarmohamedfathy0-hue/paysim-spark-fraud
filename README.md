@@ -2,6 +2,14 @@
 
 Train a weighted gradient-boosted tree classifier on simulated mobile money transactions. The pipeline keeps later transactions separate for model selection and evaluation. It exports a small JSON ensemble that can score new transactions with standard Python.
 
+## Current evaluation · December 31, 2026
+
+The existing two-tree, depth-two ensemble was evaluated on **all 93,637 transactions in the original temporal test window**. At its existing 0.5 threshold it found 1,388 fraud-labeled transactions, missed none and raised **18,295 false alarms**: **7.05% precision**, 100% recall and **0.2477 average precision**. These results show the false-alarm burden of the model.
+
+The model was trained on the existing 1% label-blind sample of 63,195 rows; this evaluation did not retrain or retune it. The larger test window includes the historical 924 test rows. **Full-data training and the nine-configuration validation search remain incomplete.**
+
+[Evaluation details and limitations](reports/current-evaluation/EVALUATION.md) · [Aggregate metrics](reports/current-evaluation/evaluation.json)
+
 ## Run a local example
 
 Use Python 3.12, Java 21 and PySpark 4.0.1. Set `JAVA_HOME` to the Java installation directory and run these commands from the project root in a virtual environment. Spark starts a local JVM and needs access to loopback sockets. On a laptop, set the two-thread configuration in [Tests](#tests) before starting Python.
@@ -45,9 +53,9 @@ python train.py data/baseline.csv --quick --output runs/paysim-sample
 python portable.py runs/paysim-sample/model.json TRANSFER 640 563 251
 ~~~
 
-The reference archive yielded 63,195 of 6,362,620 rows, including 82 positive labels. The chronological holdout contains only nine positives. Use this run to check the pipeline and export format. Reliable performance estimates require a much larger evaluation set.
+The reference archive yielded 63,195 of 6,362,620 rows, including 82 positive labels. The chronological holdout contains only nine positives. Use this run to check the pipeline and export format. The expanded temporal evaluation above covers 93,637 transactions and documents the substantial false-alarm burden; full-data training remains incomplete.
 
-### Reference results
+### Historical sample-run reference results
 
 | Window | Steps | Transactions | Positive labels | PR-AUC |
 | --- | --- | ---: | ---: | ---: |
@@ -55,7 +63,7 @@ The reference archive yielded 63,195 of 6,362,620 rows, including 82 positive la
 | Validation | 510–618 | 2,012 | 8 | 0.0774 |
 | Test | 619–726 | 924 | 9 | 0.1505 |
 
-[Recorded metrics](reports/metrics.json) cover the two-tree run on the sampled archive. The exporter matched Spark on 32 held-out transactions. The standalone scorer produced finite scores for all 924 test transactions. The full nine-configuration search on all 6.36 million transactions remains untested.
+[Recorded metrics](reports/metrics.json) cover the two-tree run on the sampled archive. The exporter matched Spark on 32 held-out transactions. The standalone scorer produced finite scores for all 924 test transactions. The full nine-configuration search and full-data training on all 6.36 million transactions remain incomplete. The expanded inference evaluation linked above does not complete those training steps.
 
 ### Trace a prediction in the browser
 

@@ -1,0 +1,69 @@
+{
+  "schema_version": 1,
+  "project": "paysim",
+  "evaluation_date": "2026-12-31",
+  "evaluation_scope": "Local evaluation of the saved AI Studio inference bundle",
+  "publication_scope": "Aggregate evidence only; no images, raw reviews, individual input identifiers or model weights",
+  "original_training_reproduced_in_this_batch": false,
+  "evidence_type": "fresh_full_archive_temporal_test_of_existing_deployed_ensemble",
+  "dataset_rows": 6362620,
+  "windows": {
+    "train": [
+      6059617,
+      5671
+    ],
+    "validation": [
+      202541,
+      1154
+    ],
+    "test": [
+      92249,
+      1388
+    ]
+  },
+  "time_boundaries": [
+    509.2,
+    618.1
+  ],
+  "test_rows": 93637,
+  "fraud_prevalence": 0.014823200230678044,
+  "average_precision": 0.24773687368064823,
+  "trapezoidal_pr_auc": 0.5761538346570215,
+  "precision": 0.07051770563430372,
+  "recall": 1.0,
+  "f1": 0.1317450524417446,
+  "confusion": [
+    [
+      73954,
+      18295
+    ],
+    [
+      0,
+      1388
+    ]
+  ],
+  "scalar_vector_parity_cases": 32,
+  "archive_sha256": "f7eef9ffad5cfa64a034143a5c9b30491d189420b273d5ad5723ca40b596613d",
+  "deployed_model_sha256": "866532e65403eb37f5d86f1a17ed849b28de0bf55451f77e6652af53610388e3",
+  "original_workflow_status": "INCOMPLETE_FULL_DATASET_TRAINING_AND_NINE_CONFIGURATION_SEARCH",
+  "limitations": [
+    "Model remains the two-tree depth-two model trained on a 1% label-blind sample.",
+    "Evaluation uses all rows of the original temporal test window, including 924 historically scored rows.",
+    "No weights or thresholds were selected using this expanded test result.",
+    "Average precision and trapezoidal PR-AUC are named separately; neither is asserted to match Spark binning."
+  ],
+  "evaluated_model": {
+    "training_fraction": 0.01,
+    "sampling": "Label-blind Bernoulli sample, seed 42",
+    "training_sample_rows": 63195,
+    "trees": 2,
+    "max_depth": 2
+  },
+  "decision_threshold": 0.5,
+  "confusion_axis_order": [
+    "normal",
+    "fraud"
+  ],
+  "temporal_windows": "Original sample-run boundaries retained: train step <509.2; validation 509.2 <= step <618.1; test step >=618.1",
+  "threshold_selected_on_expanded_test": false
+}
